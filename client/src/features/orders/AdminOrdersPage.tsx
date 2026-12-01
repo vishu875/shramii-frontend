@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import { assignOrder, fetchAgents, fetchOrders } from "../../api/orderApi";
 import { EmptyState, ErrorState, LoadingState } from "../../components/RequestState";
-import { useAsyncData } from "../../hooks/useAsyncData";
+import { useServerData } from "../../hooks/useServerData";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import type { OrderStatus } from "../../types/order";
 import { errorMessage } from "../../utils/errorMessage";
 import { OrderStatusBadge } from "./OrderStatusBadge";
@@ -85,10 +86,11 @@ function OrderTable({ orders, agents, onAssigned }: {
 }
 
 export function AdminOrdersPage() {
-  const ordersQuery = useAsyncData(fetchOrders);
-  const agentsQuery = useAsyncData(fetchAgents);
+  const ordersQuery = useServerData("orders", fetchOrders);
+  const agentsQuery = useServerData("agents", fetchAgents);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | OrderStatus>("ALL");
+  const debouncedSearch = useDebouncedValue(search, 250);
   const counts = useMemo(() => {
     const orders = ordersQuery.data ?? [];
     return {
@@ -101,7 +103,7 @@ export function AdminOrdersPage() {
   }, [ordersQuery.data]);
   const filteredOrders = (ordersQuery.data ?? []).filter((order) => {
     const matchesStatus = statusFilter === "ALL" || order.status === statusFilter;
-    const query = search.trim().toLowerCase();
+    const query = debouncedSearch.trim().toLowerCase();
     const matchesSearch = [order.id, order.itemDescription, order.pickupAddress, order.dropAddress]
       .some((value) => value.toLowerCase().includes(query));
     return matchesStatus && matchesSearch;

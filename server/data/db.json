@@ -38,6 +38,15 @@
   ],
   "orders": [
     {
+      "pickupAddress": "lucknow",
+      "dropAddress": "padrauna",
+      "itemDescription": "pen",
+      "id": "order-a0b4ecbe-6934-40c1-ac79-fdeee27bdc3d",
+      "customerId": "user-customer",
+      "status": "PAID",
+      "agentId": null
+    },
+    {
       "pickupAddress": "gorakhpur",
       "dropAddress": "jagdishpuramcolony",
       "itemDescription": "facewash",
@@ -70,7 +79,7 @@
       "pickupAddress": "18 Lake View",
       "dropAddress": "7 Garden Lane",
       "itemDescription": "Small parcel",
-      "status": "ASSIGNED",
+      "status": "DELIVERED",
       "agentId": "user-agent"
     },
     {
@@ -92,5 +101,17 @@
       "agentId": null
     }
   ],
-  "paymentIntents": []
+  "paymentIntents": [
+    {
+      "id": "payment-7372f6aa-287a-42c0-bbf3-b443fd4ca2f6",
+      "orderId": "order-a0b4ecbe-6934-40c1-ac79-fdeee27bdc3d",
+      "customerId": "user-customer",
+      "providerOrderId": "sim_17c0b4aa-9653-4725-b8a8-d6ac8ff78977",
+      "amount": 19900,
+      "currency": "INR",
+      "mode": "simulated",
+      "verificationToken": "0ef204c7708848111b599e5dd752645fc40b2e0cf7aaf0df8dbe2399be93d4c2",
+      "status": "PAID"
+    }
+  ]
 }

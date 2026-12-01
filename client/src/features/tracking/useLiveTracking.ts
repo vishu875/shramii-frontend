@@ -50,6 +50,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+export function shouldUpdateLocation(now: number, previous: number): boolean {
+  return now - previous >= 500;
+}
+
 export function useLiveTracking(
   mode: "CUSTOMER" | "AGENT",
   orderId: string | null,
@@ -109,7 +113,7 @@ export function useLiveTracking(
 
     function updateLocation(message: ServerMessage) {
       const now = Date.now();
-      if (now - lastUpdateRef.current < 500) return;
+      if (!shouldUpdateLocation(now, lastUpdateRef.current)) return;
       lastUpdateRef.current = now;
       if (message.lat !== undefined && message.lng !== undefined && message.updatedAt) {
         setLocation({ lat: message.lat, lng: message.lng, updatedAt: message.updatedAt });

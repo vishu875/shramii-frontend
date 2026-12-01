@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { fetchOrders, markOrderDelivered } from "../../api/orderApi";
 import { EmptyState, ErrorState, LoadingState } from "../../components/RequestState";
-import { useAsyncData } from "../../hooks/useAsyncData";
+import { useServerData } from "../../hooks/useServerData";
 import type { Order } from "../../types/order";
 import { errorMessage } from "../../utils/errorMessage";
 import { LiveMap, routePoints } from "../tracking/LiveMap";
@@ -101,7 +101,7 @@ function AgentDeliveryList({ orders, onDelivered }: { orders: Order[]; onDeliver
 }
 
 export function AgentOrdersPage() {
-  const { data, loading, error, reload } = useAsyncData(fetchOrders);
+  const { data, loading, error, reload } = useServerData("orders", fetchOrders);
   const [selectedId, setSelectedId] = useState("");
   const [sharing, setSharing] = useState(false);
   const [location, setLocation] = useState<LocationPoint | null>(null);

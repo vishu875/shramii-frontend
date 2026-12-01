@@ -5,7 +5,7 @@ import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { createOrder, fetchOrders } from "../../api/orderApi";
 import { EmptyState, ErrorState, LoadingState } from "../../components/RequestState";
-import { useAsyncData } from "../../hooks/useAsyncData";
+import { useServerData } from "../../hooks/useServerData";
 import { errorMessage } from "../../utils/errorMessage";
 import { PaymentAction } from "../payment/PaymentAction";
 import type { OrderFormValues } from "./orderSchema";
@@ -69,7 +69,7 @@ function OrderForm({ onCreated }: { onCreated: () => Promise<void> }) {
   );
 }
 
-function CustomerOrderList({ orders, loading, error, onRetry, onPaid }: {
+export function CustomerOrderList({ orders, loading, error, onRetry, onPaid }: {
   orders: Awaited<ReturnType<typeof fetchOrders>> | null;
   loading: boolean;
   error: string | null;
@@ -99,7 +99,7 @@ function CustomerOrderList({ orders, loading, error, onRetry, onPaid }: {
 }
 
 export function CustomerOrdersPage({ showOrderForm = true }: { showOrderForm?: boolean }) {
-  const { data, loading, error, reload } = useAsyncData(fetchOrders);
+  const { data, loading, error, reload } = useServerData("orders", fetchOrders);
   return (
     <div className="space-y-7">
       {showOrderForm && <OrderForm onCreated={reload} />}

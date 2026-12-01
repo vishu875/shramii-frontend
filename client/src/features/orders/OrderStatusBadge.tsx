@@ -9,7 +9,11 @@ const statusStyles: Record<OrderStatus, string> = {
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusStyles[status]}`}>
+    <span
+      aria-label={`Order status: ${status}`}
+      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusStyles[status]}`}
+      role="status"
+    >
       {status.charAt(0) + status.slice(1).toLowerCase()}
     </span>
   );

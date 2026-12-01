@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Link, Outlet } from "react-router-dom";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { ThemeToggle } from "../components/ThemeToggle";
@@ -5,10 +6,23 @@ import { LandingPage } from "../pages/LandingPage";
 import { RoleLayout } from "../layouts/RoleLayout";
 import { LoginPage } from "../features/auth/LoginPage";
 import { SignupPage } from "../features/auth/SignupPage";
-import { AdminOrdersPage } from "../features/orders/AdminOrdersPage";
-import { AgentOrdersPage } from "../features/orders/AgentOrdersPage";
-import { CustomerOrdersPage } from "../features/orders/CustomerOrdersPage";
-import { CustomerTrackingPage } from "../features/tracking/CustomerTrackingPage";
+
+const AdminOrdersPage = lazy(() =>
+  import("../features/orders/AdminOrdersPage").then((module) => ({ default: module.AdminOrdersPage })),
+);
+const AgentOrdersPage = lazy(() =>
+  import("../features/orders/AgentOrdersPage").then((module) => ({ default: module.AgentOrdersPage })),
+);
+const CustomerOrdersPage = lazy(() =>
+  import("../features/orders/CustomerOrdersPage").then((module) => ({ default: module.CustomerOrdersPage })),
+);
+const CustomerTrackingPage = lazy(() =>
+  import("../features/tracking/CustomerTrackingPage").then((module) => ({ default: module.CustomerTrackingPage })),
+);
+
+function DashboardLoading() {
+  return <div aria-label="Loading dashboard" className="h-48 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />;
+}
 
 function PublicLayout() {
   return (
@@ -63,27 +77,39 @@ export const router = createBrowserRouter([
           children: [
             {
               index: true,
-              element: role === "ADMIN"
-                ? <AdminOrdersPage />
-                : role === "AGENT"
-                  ? <AgentOrdersPage />
-                  : <CustomerOrdersPage />,
+              element: (
+                <Suspense fallback={<DashboardLoading />}>
+                  {role === "ADMIN"
+                    ? <AdminOrdersPage />
+                    : role === "AGENT"
+                      ? <AgentOrdersPage />
+                      : <CustomerOrdersPage />}
+                </Suspense>
+              ),
             },
             {
               path: "orders",
-              element: role === "ADMIN"
-                ? <AdminOrdersPage />
-                : role === "AGENT"
-                  ? <AgentOrdersPage />
-                  : <CustomerOrdersPage showOrderForm={false} />,
+              element: (
+                <Suspense fallback={<DashboardLoading />}>
+                  {role === "ADMIN"
+                    ? <AdminOrdersPage />
+                    : role === "AGENT"
+                      ? <AgentOrdersPage />
+                      : <CustomerOrdersPage showOrderForm={false} />}
+                </Suspense>
+              ),
             },
             {
               path: "tracking",
-              element: role === "CUSTOMER"
-                ? <CustomerTrackingPage />
-                : role === "AGENT"
-                  ? <AgentOrdersPage />
-                  : <PagePlaceholder title="Live tracking" />,
+              element: role === "CUSTOMER" ? (
+                <Suspense fallback={<DashboardLoading />}>
+                  <CustomerTrackingPage />
+                </Suspense>
+              ) : role === "AGENT" ? (
+                <Suspense fallback={<DashboardLoading />}>
+                  <AgentOrdersPage />
+                </Suspense>
+              ) : <PagePlaceholder title="Live tracking" />,
             },
             { path: "agents", element: <PagePlaceholder title="Delivery agents" /> },
           ],

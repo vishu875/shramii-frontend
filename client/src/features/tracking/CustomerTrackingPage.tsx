@@ -1,13 +1,13 @@
 import { useSearchParams } from "react-router-dom";
 import { fetchOrders } from "../../api/orderApi";
 import { EmptyState, ErrorState, LoadingState } from "../../components/RequestState";
-import { useAsyncData } from "../../hooks/useAsyncData";
+import { useServerData } from "../../hooks/useServerData";
 import { LiveMap } from "./LiveMap";
 import { TrackingConnectionBadge } from "./TrackingConnectionBadge";
 import { useLiveTracking } from "./useLiveTracking";
 
 export function CustomerTrackingPage() {
-  const { data, loading, error, reload } = useAsyncData(fetchOrders);
+  const { data, loading, error, reload } = useServerData("orders", fetchOrders);
   const [searchParams, setSearchParams] = useSearchParams();
   const assignedOrders = (data ?? []).filter((order) => order.status === "ASSIGNED");
   const selectedOrder = assignedOrders.find((order) => order.id === searchParams.get("orderId"))
