@@ -8,6 +8,7 @@ import { SignupPage } from "../features/auth/SignupPage";
 import { AdminOrdersPage } from "../features/orders/AdminOrdersPage";
 import { AgentOrdersPage } from "../features/orders/AgentOrdersPage";
 import { CustomerOrdersPage } from "../features/orders/CustomerOrdersPage";
+import { CustomerTrackingPage } from "../features/tracking/CustomerTrackingPage";
 
 function PublicLayout() {
   return (
@@ -76,7 +77,14 @@ export const router = createBrowserRouter([
                   ? <AgentOrdersPage />
                   : <CustomerOrdersPage showOrderForm={false} />,
             },
-            { path: "tracking", element: <PagePlaceholder title="Live tracking" /> },
+            {
+              path: "tracking",
+              element: role === "CUSTOMER"
+                ? <CustomerTrackingPage />
+                : role === "AGENT"
+                  ? <AgentOrdersPage />
+                  : <PagePlaceholder title="Live tracking" />,
+            },
             { path: "agents", element: <PagePlaceholder title="Delivery agents" /> },
           ],
         },

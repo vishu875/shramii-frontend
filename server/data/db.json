@@ -27,6 +27,13 @@
       "password": "Vishal@123",
       "role": "CUSTOMER",
       "id": "user-ccb041fd-a1b4-4993-b1df-387e8437f31d"
+    },
+    {
+      "name": "agent",
+      "email": "agent@gmail.com",
+      "password": "Agent@123",
+      "role": "AGENT",
+      "id": "user-760d40ac-19ad-43a3-8986-431bfcc649c2"
     }
   ],
   "orders": [

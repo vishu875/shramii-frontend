@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import cors from "cors";
 import express from "express";
 import jwt from "jsonwebtoken";
@@ -6,6 +7,7 @@ import { readDatabase, writeDatabase } from "./database.js";
 import { requireAuth, requireRole } from "./auth.js";
 import type { UserRecord, UserRole } from "./types.js";
 import { orderRoutes } from "./orderRoutes.js";
+import { attachTracking } from "./tracking.js";
 
 const app = express();
 app.use(cors({ origin: config.clientOrigin }));
@@ -77,7 +79,10 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   res.status(500).json({ error: message });
 });
 
-app.listen(config.port, () => {
+const server = createServer(app);
+attachTracking(server);
+
+server.listen(config.port, () => {
   process.stdout.write(`Shramii API listening on http://localhost:${config.port}\n`);
 });
 

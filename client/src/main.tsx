@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { router } from "./routes/router";
+import "leaflet/dist/leaflet.css";
 import "./styles.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

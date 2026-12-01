@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-hot-toast";
+import { Link } from "react-router-dom";
 import { createOrder, fetchOrders } from "../../api/orderApi";
 import { EmptyState, ErrorState, LoadingState } from "../../components/RequestState";
 import { useAsyncData } from "../../hooks/useAsyncData";
@@ -80,7 +81,15 @@ function CustomerOrderList({ orders, loading, error, onRetry }: {
   }
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      {orders.map((order) => <OrderCard key={order.id} order={order} />)}
+      {orders.map((order) => (
+        <OrderCard key={order.id} order={order}>
+          {order.status === "ASSIGNED" && (
+            <Link className="inline-flex rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800" to={`/customer/tracking?orderId=${encodeURIComponent(order.id)}`}>
+              Track live
+            </Link>
+          )}
+        </OrderCard>
+      ))}
     </div>
   );
 }
