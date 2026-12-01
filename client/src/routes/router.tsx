@@ -1,4 +1,7 @@
 import { createBrowserRouter, Link, Outlet } from "react-router-dom";
+import { ProtectedRoute } from "../components/ProtectedRoute";
+import { LoginPage } from "../features/auth/LoginPage";
+import { SignupPage } from "../features/auth/SignupPage";
 
 function RouteShell() {
   return (
@@ -33,11 +36,20 @@ export const router = createBrowserRouter([
     element: <RouteShell />,
     children: [
       { path: "/", element: <PagePlaceholder title="Deliveries, made simpler" /> },
-      { path: "/login", element: <PagePlaceholder title="Login" /> },
-      { path: "/signup", element: <PagePlaceholder title="Create your account" /> },
-      { path: "/admin", element: <PagePlaceholder title="Admin dashboard" /> },
-      { path: "/agent", element: <PagePlaceholder title="Agent dashboard" /> },
-      { path: "/customer", element: <PagePlaceholder title="Customer dashboard" /> },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/signup", element: <SignupPage /> },
+      {
+        element: <ProtectedRoute allowedRoles={["ADMIN"]} />,
+        children: [{ path: "/admin", element: <PagePlaceholder title="Admin dashboard" /> }],
+      },
+      {
+        element: <ProtectedRoute allowedRoles={["AGENT"]} />,
+        children: [{ path: "/agent", element: <PagePlaceholder title="Agent dashboard" /> }],
+      },
+      {
+        element: <ProtectedRoute allowedRoles={["CUSTOMER"]} />,
+        children: [{ path: "/customer", element: <PagePlaceholder title="Customer dashboard" /> }],
+      },
     ],
   },
 ]);
