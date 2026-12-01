@@ -5,10 +5,12 @@ import { config } from "./config.js";
 import { readDatabase, writeDatabase } from "./database.js";
 import { requireAuth, requireRole } from "./auth.js";
 import type { UserRecord, UserRole } from "./types.js";
+import { orderRoutes } from "./orderRoutes.js";
 
 const app = express();
 app.use(cors({ origin: config.clientOrigin }));
 app.use(express.json());
+app.use("/api", orderRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "shramii-api" });

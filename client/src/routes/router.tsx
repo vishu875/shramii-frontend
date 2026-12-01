@@ -5,7 +5,9 @@ import { LandingPage } from "../pages/LandingPage";
 import { RoleLayout } from "../layouts/RoleLayout";
 import { LoginPage } from "../features/auth/LoginPage";
 import { SignupPage } from "../features/auth/SignupPage";
-import type { UserRole } from "../types/auth";
+import { AdminOrdersPage } from "../features/orders/AdminOrdersPage";
+import { AgentOrdersPage } from "../features/orders/AgentOrdersPage";
+import { CustomerOrdersPage } from "../features/orders/CustomerOrdersPage";
 
 function PublicLayout() {
   return (
@@ -51,11 +53,6 @@ export const router = createBrowserRouter([
   },
   ...(["ADMIN", "AGENT", "CUSTOMER"] as const).map((role) => {
     const root = `/${role.toLowerCase()}`;
-    const titles: Record<UserRole, string> = {
-      ADMIN: "Admin dashboard",
-      AGENT: "Agent dashboard",
-      CUSTOMER: "Customer dashboard",
-    };
     return {
       path: root,
       element: <ProtectedRoute allowedRoles={[role]} />,
@@ -63,8 +60,22 @@ export const router = createBrowserRouter([
         {
           element: <RoleLayout role={role} />,
           children: [
-            { index: true, element: <PagePlaceholder title={titles[role]} /> },
-            { path: "orders", element: <PagePlaceholder title="Orders" /> },
+            {
+              index: true,
+              element: role === "ADMIN"
+                ? <AdminOrdersPage />
+                : role === "AGENT"
+                  ? <AgentOrdersPage />
+                  : <CustomerOrdersPage />,
+            },
+            {
+              path: "orders",
+              element: role === "ADMIN"
+                ? <AdminOrdersPage />
+                : role === "AGENT"
+                  ? <AgentOrdersPage />
+                  : <CustomerOrdersPage showOrderForm={false} />,
+            },
             { path: "tracking", element: <PagePlaceholder title="Live tracking" /> },
             { path: "agents", element: <PagePlaceholder title="Delivery agents" /> },
           ],
