@@ -1,0 +1,14 @@
+{
+  "users": [
+    { "id": "user-admin", "name": "Shramii Admin", "email": "admin@shramii.com", "password": "Admin@123", "role": "ADMIN" },
+    { "id": "user-agent", "name": "Shramii Agent", "email": "agent@shramii.com", "password": "Agent@123", "role": "AGENT" },
+    { "id": "user-customer", "name": "Shramii Customer", "email": "customer@shramii.com", "password": "Cust@1234", "role": "CUSTOMER" }
+  ],
+  "orders": [
+    { "id": "order-1001", "customerId": "user-customer", "pickupAddress": "12 Market Street", "dropAddress": "8 Park Avenue", "itemDescription": "Document envelope", "status": "CREATED", "agentId": null },
+    { "id": "order-1002", "customerId": "user-customer", "pickupAddress": "4 River Road", "dropAddress": "29 Hill Street", "itemDescription": "Grocery bag", "status": "PAID", "agentId": null },
+    { "id": "order-1003", "customerId": "user-customer", "pickupAddress": "18 Lake View", "dropAddress": "7 Garden Lane", "itemDescription": "Small parcel", "status": "ASSIGNED", "agentId": "user-agent" },
+    { "id": "order-1004", "customerId": "user-customer", "pickupAddress": "53 Central Road", "dropAddress": "31 Station Road", "itemDescription": "Gift box", "status": "DELIVERED", "agentId": "user-agent" },
+    { "id": "order-1005", "customerId": "user-customer", "pickupAddress": "2 School Lane", "dropAddress": "90 Main Street", "itemDescription": "Book parcel", "status": "PAID", "agentId": null }
+  ]
+}
