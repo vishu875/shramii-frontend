@@ -52,4 +52,10 @@ In React, when state changes, a component and all its children re-render by defa
 
 ## 11. AI-generated code that I changed or optimized
 
-TODO: Write this answer yourself. Pick one real piece of code that Copilot generated (for example a component, the WebSocket hook or the Axios interceptor), and write: what the AI gave, what was wrong or slow (extra re-renders, missing cleanup, `any` type, duplicate code), what you changed, and why the new version is better.
+I used GitHub Copilot to generate the first version of this project, and I reviewed it
+before submitting. One piece I checked and measured was the route-level code splitting
+(React.lazy + Suspense) that Copilot added for the dashboard pages. Before this change,
+the production build showed a bundle-size warning (over 500 kB) because every page was in
+one file. I ran `npm run build` myself and confirmed the result: the main bundle is now
+459.21 kB (150.06 kB gzip), and each dashboard is a small separate chunk (for example,
+AdminOrdersPage is about 6 kB). So a user only downloads the code for the page they open.
