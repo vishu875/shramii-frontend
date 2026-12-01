@@ -1,19 +1,28 @@
 import { createBrowserRouter, Link, Outlet } from "react-router-dom";
 import { ProtectedRoute } from "../components/ProtectedRoute";
+import { ThemeToggle } from "../components/ThemeToggle";
+import { LandingPage } from "../pages/LandingPage";
+import { RoleLayout } from "../layouts/RoleLayout";
 import { LoginPage } from "../features/auth/LoginPage";
 import { SignupPage } from "../features/auth/SignupPage";
+import type { UserRole } from "../types/auth";
 
-function RouteShell() {
+function PublicLayout() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-          <Link className="text-xl font-bold text-blue-700" to="/">
+    <main className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
+        <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+          <Link className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-blue-700 dark:text-blue-400" to="/">
+            <span className="grid size-9 place-items-center rounded-xl bg-blue-700 text-sm text-white">S</span>
             Shramii
           </Link>
-          <div className="flex gap-4 text-sm font-medium">
-            <Link to="/login">Login</Link>
-            <Link to="/signup">Sign up</Link>
+          <div className="flex items-center gap-3 text-sm font-semibold sm:gap-6">
+            <a className="hidden text-slate-600 hover:text-blue-700 dark:text-slate-300 sm:block" href="/#how-it-works">How it works</a>
+            <ThemeToggle />
+            <Link className="hidden text-slate-700 hover:text-blue-700 dark:text-slate-200 sm:block" to="/login">Sign in</Link>
+            <Link className="rounded-xl bg-blue-700 px-4 py-2.5 text-white shadow-sm transition hover:bg-blue-800" to="/signup">
+              Get started
+            </Link>
           </div>
         </nav>
       </header>
@@ -24,32 +33,43 @@ function RouteShell() {
 
 function PagePlaceholder({ title }: { title: string }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 py-16">
-      <h1 className="text-3xl font-bold">{title}</h1>
-      <p className="mt-3 text-slate-600">This page is part of the Phase 1 routing skeleton.</p>
+    <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h1 className="text-2xl font-bold">{title}</h1>
+      <p className="mt-2 text-slate-600 dark:text-slate-400">This workspace will be ready for the next feature phase.</p>
     </section>
   );
 }
 
 export const router = createBrowserRouter([
   {
-    element: <RouteShell />,
+    element: <PublicLayout />,
     children: [
-      { path: "/", element: <PagePlaceholder title="Deliveries, made simpler" /> },
+      { path: "/", element: <LandingPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/signup", element: <SignupPage /> },
-      {
-        element: <ProtectedRoute allowedRoles={["ADMIN"]} />,
-        children: [{ path: "/admin", element: <PagePlaceholder title="Admin dashboard" /> }],
-      },
-      {
-        element: <ProtectedRoute allowedRoles={["AGENT"]} />,
-        children: [{ path: "/agent", element: <PagePlaceholder title="Agent dashboard" /> }],
-      },
-      {
-        element: <ProtectedRoute allowedRoles={["CUSTOMER"]} />,
-        children: [{ path: "/customer", element: <PagePlaceholder title="Customer dashboard" /> }],
-      },
     ],
   },
+  ...(["ADMIN", "AGENT", "CUSTOMER"] as const).map((role) => {
+    const root = `/${role.toLowerCase()}`;
+    const titles: Record<UserRole, string> = {
+      ADMIN: "Admin dashboard",
+      AGENT: "Agent dashboard",
+      CUSTOMER: "Customer dashboard",
+    };
+    return {
+      path: root,
+      element: <ProtectedRoute allowedRoles={[role]} />,
+      children: [
+        {
+          element: <RoleLayout role={role} />,
+          children: [
+            { index: true, element: <PagePlaceholder title={titles[role]} /> },
+            { path: "orders", element: <PagePlaceholder title="Orders" /> },
+            { path: "tracking", element: <PagePlaceholder title="Live tracking" /> },
+            { path: "agents", element: <PagePlaceholder title="Delivery agents" /> },
+          ],
+        },
+      ],
+    };
+  }),
 ]);

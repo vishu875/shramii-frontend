@@ -10,7 +10,7 @@ import { AuthCard } from "./AuthCard";
 import { signupSchema, type SignupFormValues } from "./schemas";
 
 const fieldClass =
-  "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
+  "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
 
 export function SignupPage() {
   const navigate = useNavigate();
