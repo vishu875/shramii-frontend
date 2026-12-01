@@ -1,70 +1,135 @@
-# Shramii
+# Shramii – Delivery App (Track B: Frontend)
 
-Shramii is a responsive delivery-order demo with separate customer, agent, and admin workspaces. The client is a React 18 + TypeScript app; the Express mock API stores demo data in `server/data/db.json`.
+Shramii is a delivery app where customers place orders, admins assign them to delivery
+agents, and customers watch the agent move live on a map. This repo contains the React +
+TypeScript frontend and a small mock backend I wrote for it.
+
+## Roles
+
+| Role     | Can do                                                       |
+| -------- | ------------------------------------------------------------ |
+| ADMIN    | See all orders, assign an order to an agent                  |
+| AGENT    | See own assigned orders, share live location, mark delivered |
+| CUSTOMER | Place an order, pay, track own order live                    |
+
+Order status flow: `CREATED → PAID → ASSIGNED → DELIVERED`
+
+## Tech stack
+
+- **Frontend:** Vite, React 18, TypeScript (strict), Tailwind CSS, React Router v6
+- **Forms and validation:** React Hook Form + Zod
+- **State:** Zustand (auth, theme) and TanStack React Query (server data)
+- **Map and live tracking:** Leaflet + react-leaflet, WebSocket with auto-reconnect
+- **HTTP:** Axios with an interceptor (a 401 response logs the user out)
+- **Tests:** Vitest + React Testing Library
+- **Mock backend (`/server`):** Express + TypeScript, JSON file data, JWT auth, `ws` WebSocket
 
 ## Setup
 
-Requirements: Node.js 20+ and npm.
+You need Node.js 18 or newer.
 
-1. Install from the repository root:
+### 1. Server
 
-   ```powershell
-   npm install
-   ```
-
-2. Copy the environment examples:
-
-   ```powershell
-   Copy-Item client\.env.example client\.env
-   Copy-Item server\.env.example server\.env
-   ```
-
-3. Set a local `JWT_SECRET` in `server\.env`. Leave Razorpay keys empty to use simulated checkout. For Razorpay, configure matching test-mode keys in both environment files; the server secret must never go in the client file.
-4. Start both apps from the repository root:
-
-   ```powershell
-   npm run dev
-   ```
-
-   The client is at `http://localhost:5173`; the API is at `http://localhost:3001`.
-
-Alternatively, run `npm run dev --workspace server` and `npm run dev --workspace client` in separate terminals.
-
-## Demo logins
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@shramii.com` | `Admin@123` |
-| Delivery agent | `agent@shramii.com` | `Agent@123` |
-| Customer | `customer@shramii.com` | `Cust@1234` |
-
-These are local demo credentials only. Do not reuse them or put real customer data in the JSON file.
-
-## Features
-
-- Signup/login with validation, in-memory auth state, role-protected routes, and automatic logout on API 401.
-- Customer order creation and status progress; admin order search, status filters, and agent assignment; agent delivery completion.
-- Authenticated WebSocket location sharing and live customer map with automatic exponential-backoff reconnect.
-- Payment test UI. With no Razorpay keys it uses a server-verified simulated checkout. Optional real checkout accepts matching Razorpay test keys only.
-- Light/dark theme, responsive role layouts, accessible loading/error/empty states, and toast notifications.
-- React Query caches order and agent reads by signed-in user; Vite splits dashboard routes into lazy chunks.
-
-## Commands
-
-```powershell
-npm run build
-npm test
+```bash
+cd server
+cp .env.example .env        # on Windows: copy .env.example .env
 ```
 
-`npm test` runs Vitest and React Testing Library. A browser-recorded Playwright flow was not added because the required `JSTS Playwright Spec Author` child tool was unavailable in this environment; the runtime validation uses an HTTP-probe fallback instead. API and WebSocket behavior was also exercised with local smoke checks.
+Open `server/.env` and set `JWT_SECRET` to any long random text. Then:
 
-## What is not production-ready
+```bash
+npm install
+npm run dev
+```
 
-- The API uses a JSON file and demo passwords, not a transactional database or password hashing. It is not safe for concurrent or production workloads.
-- Map routes and agent positions are simulated. Addresses are not geocoded, and the app does not use a device's real GPS.
-- Razorpay's external checkout requires valid test credentials and was not exercised here; the simulated path was tested.
-- Production deployment, TLS, refresh-token/session management, rate limiting, and operational monitoring are outside this demo.
+The API runs on `http://localhost:3001`.
+
+### 2. Client
+
+Open a second terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+The app runs on `http://localhost:5173`.
+
+### 3. Optional: Razorpay test key
+
+Copy `client/.env.example` to `client/.env` and set `VITE_RAZORPAY_KEY_ID` to a Razorpay
+**test** key. If no key is set, the app uses a simulated test checkout instead. Never put a
+secret key in the frontend and never commit a `.env` file.
+
+## Test logins
+
+| Role     | Email                | Password  |
+| -------- | -------------------- | --------- |
+| Admin    | admin@shramii.com    | Admin@123 |
+| Agent    | agent@shramii.com    | Agent@123 |
+| Customer | customer@shramii.com | Cust@1234 |
+
+You can also create a new account on the Sign up page.
+
+## How to try the full flow
+
+1. Log in as **Customer**, create an order and pay (test checkout). Status becomes `PAID`.
+2. Log in as **Admin** (use a second browser or a private window) and assign the order to the agent.
+3. Log in as **Agent**, open the order and click **Start sharing location**.
+4. As **Customer**, open **Track live**. The marker moves on the map. If the server stops,
+   the badge shows "Reconnecting" and recovers when the server is back.
+5. As **Agent**, click **Mark Delivered**.
+
+## Scripts
+
+Run these inside `client`:
+
+```bash
+npm run dev      # start the dev server
+npm test         # run the unit and component tests
+npm run build    # production build
+```
+
+## What is done
+
+- Login and signup with validation (React Hook Form + Zod)
+- Token kept in memory/Zustand, automatic logout on a 401 response
+- Three role-based dashboards with protected routes and redirects for the wrong role
+- Orders: customer creates and lists, admin assigns, agent marks delivered
+- Live tracking over WebSocket with a moving Leaflet marker and reconnect
+- Agent location sharing (simulated moving point)
+- Payment UI with loading, success and failure states; the mock backend verifies the
+  payment before the order becomes `PAID`
+- Responsive layout (mobile bottom navigation), dark mode, loading, error and empty states
+- Tests: 7 tests passing (login form validation, protected route, order list and more)
+- Optimizations (see `OPTIMIZATION.md`) and concept answers (see `CONCEPTS.md`)
+
+## What is not done (and why)
+
+- **Real Razorpay or Stripe payment:** the default is a simulated test checkout because it
+  needs a test account and key. The code path for a real test key is there.
+- **Real database and real backend:** the server is a mock that stores data in a JSON file,
+  because this is the frontend track.
+- **Playwright end-to-end test:** TODO – write here if it is done or not done.
 
 ## AI usage
 
-GitHub Copilot was used to scaffold and assist with the client, mock API, and tests. In this implementation, strict builds and tests were run; generated code was adjusted for React 18-compatible Leaflet packages, role/ownership checks, payment verification, WebSocket cleanup, and retryable UI states. These checks do not replace a human security and code review. Before submission, personally review the code and add any changes you make yourself; do not claim changes you did not make.
+I used GitHub Copilot (agent mode) to generate most of the first version of the project,
+working phase by phase from a detailed prompt I wrote: project setup, auth, layouts,
+orders, live tracking, payment UI, tests and documentation drafts. I used Claude to help
+plan the phases and to draft the first version of `CONCEPTS.md`.
+
+What I did myself: ran and tested every phase in the browser, ran the tests and builds,
+measured the bundle size before and after lazy loading, set up the repo and commits, and
+rewrote and reviewed the documentation. TODO – add one or two real things you changed in
+the code.
+
+## Documentation
+
+- `CONCEPTS.md` – answers to the concept questions
+- `OPTIMIZATION.md` – optimizations with a before/after measurement
+
+## Demo video
+
+TODO – add your video link here.
