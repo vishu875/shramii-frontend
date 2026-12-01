@@ -7,12 +7,14 @@ import { readDatabase, writeDatabase } from "./database.js";
 import { requireAuth, requireRole } from "./auth.js";
 import type { UserRecord, UserRole } from "./types.js";
 import { orderRoutes } from "./orderRoutes.js";
+import { paymentRoutes } from "./paymentRoutes.js";
 import { attachTracking } from "./tracking.js";
 
 const app = express();
 app.use(cors({ origin: config.clientOrigin }));
 app.use(express.json());
 app.use("/api", orderRoutes);
+app.use("/api", paymentRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", service: "shramii-api" });

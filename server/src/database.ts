@@ -6,7 +6,9 @@ const databaseUrl = new URL("../data/db.json", import.meta.url);
 
 export async function readDatabase(): Promise<Database> {
   const contents = await readFile(fileURLToPath(databaseUrl), "utf8");
-  return JSON.parse(contents) as Database;
+  const database = JSON.parse(contents) as Database;
+  database.paymentIntents ??= [];
+  return database;
 }
 
 export async function writeDatabase(database: Database): Promise<void> {

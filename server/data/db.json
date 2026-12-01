@@ -91,5 +91,6 @@
       "status": "PAID",
       "agentId": null
     }
-  ]
+  ],
+  "paymentIntents": []
 }

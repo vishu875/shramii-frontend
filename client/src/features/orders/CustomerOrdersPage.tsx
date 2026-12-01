@@ -7,6 +7,7 @@ import { createOrder, fetchOrders } from "../../api/orderApi";
 import { EmptyState, ErrorState, LoadingState } from "../../components/RequestState";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { errorMessage } from "../../utils/errorMessage";
+import { PaymentAction } from "../payment/PaymentAction";
 import type { OrderFormValues } from "./orderSchema";
 import { orderSchema } from "./orderSchema";
 import { OrderCard } from "./OrderCard";
@@ -68,11 +69,12 @@ function OrderForm({ onCreated }: { onCreated: () => Promise<void> }) {
   );
 }
 
-function CustomerOrderList({ orders, loading, error, onRetry }: {
+function CustomerOrderList({ orders, loading, error, onRetry, onPaid }: {
   orders: Awaited<ReturnType<typeof fetchOrders>> | null;
   loading: boolean;
   error: string | null;
   onRetry: () => Promise<void>;
+  onPaid: () => Promise<void>;
 }) {
   if (loading) return <LoadingState label="your orders" />;
   if (error) return <ErrorState message={error} onRetry={() => void onRetry()} />;
@@ -83,7 +85,9 @@ function CustomerOrderList({ orders, loading, error, onRetry }: {
     <div className="grid gap-4 lg:grid-cols-2">
       {orders.map((order) => (
         <OrderCard key={order.id} order={order}>
-          {order.status === "ASSIGNED" && (
+          {order.status === "CREATED" || order.status === "PAID"
+            ? <PaymentAction onPaid={onPaid} orderId={order.id} status={order.status} />
+            : order.status === "ASSIGNED" && (
             <Link className="inline-flex rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800" to={`/customer/tracking?orderId=${encodeURIComponent(order.id)}`}>
               Track live
             </Link>
@@ -107,7 +111,7 @@ export function CustomerOrdersPage({ showOrderForm = true }: { showOrderForm?: b
           </div>
           {data && <span className="text-sm text-slate-500 dark:text-slate-400">{data.length} total</span>}
         </div>
-        <CustomerOrderList error={error} loading={loading} onRetry={reload} orders={data} />
+        <CustomerOrderList error={error} loading={loading} onPaid={reload} onRetry={reload} orders={data} />
       </section>
     </div>
   );
