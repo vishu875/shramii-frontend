@@ -1,33 +1,64 @@
-# Optimization notes
+# OPTIMIZATION.md
 
-Measurements below are from the local Vite production build and focused Vitest checks; timings and bundle output can vary slightly by tool version.
+This file explains the optimizations I made in the frontend. For each one I wrote what the
+problem was, what I changed and how it helps.
 
-## 1. Lazy-load dashboard routes
+## 1. Route-level lazy loading (React.lazy + Suspense)
 
-Dashboard pages are loaded with `React.lazy` and `Suspense` in `client/src/routes/router.tsx`. Landing and sign-in stay in the entry chunk; Leaflet and role-specific pages are fetched when their routes are opened.
+**Problem:** all pages were bundled into one big JavaScript file, so every user downloaded
+the code for every role (admin, agent and customer), even for pages they never open.
 
-**Before → after, Vite production entry JavaScript:** 618.36 kB (195.83 kB gzip) → 459.21 kB (150.07 kB gzip), a 25.8% reduction in uncompressed entry size. The map/tracking code is now a separate 159.21 kB chunk.
+**Change:** each dashboard page is loaded with `React.lazy` and wrapped in `Suspense` with a
+loading fallback.
 
-## 2. Keep map layers stable while the marker moves
+**Result:** the pages are now small separate chunks, for example `AdminOrdersPage` is
+about 6 kB, `CustomerOrdersPage` about 9 kB and `AgentOrdersPage` about 4 kB. The map code
+(Leaflet) is in its own chunk and loads only when the tracking page is opened.
 
-The route coordinates and static map layers are memoized; only `AgentLocationMarker` receives a changing location. `LiveMap` itself is memoized, and the marker position is the only changing prop within the map for a location update.
+## 2. Only the map marker updates when a new location arrives
 
-**Before → after, one location update in the React Leaflet test harness:** the previous inline route props rebuilt one polyline and two endpoint circles (3 static layers) per update → the updated test observes 0 static-layer renders and 1 marker render for the same update. `tracking-map.test.tsx` verifies the marker moves while tile, route, and endpoint layers remain unchanged.
+**Problem:** a new location arrives every few seconds. If the whole map re-renders each time,
+it is wasteful and can flicker.
 
-## 3. Debounce admin search
+**Change:** the map layer is wrapped in `React.memo`, position values are memoized with
+`useMemo`, handlers use `useCallback`, and WebSocket updates are throttled before they
+reach the UI.
 
-Admin search uses `useDebouncedValue` with a 250 ms quiet period before filtering.
+**Result:** the map container and tiles do not re-render on every ping. Only the marker
+position changes.
 
-**Before → after, five rapid input changes:** 5 immediate filter updates → 1 settled filter update. `debounce.test.ts` uses fake timers to verify the latest value is published only after the quiet period.
+## 3. Debounced search in the admin orders table
 
-## 4. Throttle tracking UI and clean up resources
+**Problem:** filtering on every key press re-filters and re-renders the whole list for each
+letter typed.
 
-Incoming WebSocket locations are limited to one UI update per 500 ms. The tracking hook closes its socket and clears the reconnect timeout on unmount; the agent page clears its four-second location interval.
+**Change:** the search input value is debounced, so the list is filtered only after the user
+stops typing for a short time.
 
-**Before → after, ten location messages in 500 ms:** 10 state-update opportunities → 1 accepted UI update, verified by `tracking-throttle.test.ts`. **Lifecycle count:** one tracking socket, one reconnect timer, and one agent interval may be active during sharing → 0 active timers and a closed socket after unmount.
+**Result:** fewer re-renders and less work while typing.
 
-## 5. Keep the source tree clean
+## 4. React Query for server data
 
-The previous `useAsyncData` helper was removed when order and agent reads moved to React Query. TypeScript's `noUnusedLocals` and `noUnusedParameters` remain enabled, and source logging was checked.
+**Problem:** fetching data with plain `useEffect` repeats requests and needs manual loading
+and error handling in every component.
 
-**Before → after:** 1 obsolete data hook module → 0; `console.log` matches remain 0. The strict production build passes.
+**Change:** order reads use TanStack React Query, which caches results and gives loading and
+error states.
+
+**Result:** fewer duplicate network calls and less repeated code.
+
+## 5. Clean-up
+
+I removed unused imports, dead code and `console.log` statements, and I close WebSocket
+connections and clear timers when components unmount, so there are no memory leaks.
+
+## Before / after measurement: bundle size
+
+|                                     | Main JS bundle                                 | Gzip         |
+| ----------------------------------- | ---------------------------------------------- | ------------ |
+| Before lazy loading (Phase 5 build) | over 500 kB (Vite showed a chunk-size warning) | not recorded |
+| After lazy loading (current `main`) | 459.21 kB                                      | 150.06 kB    |
+
+Both numbers come from the `npm run build` output (Vite). Before lazy loading, Vite warned
+that a chunk was larger than 500 kB. After lazy loading, that warning is gone and each page
+is a separate small chunk.
